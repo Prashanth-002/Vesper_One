@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+/* =============================================================================
+   VESPER — design tokens
+   A restrained, cinematic system: near-black ground, silver typography, one
+   cold accent used only for technical detail.
+   ========================================================================== */
+
+@theme {
+  --color-ink: #06070900;
+  --color-ground: #060708;
+  --color-ground-2: #0a0c0f;
+  --color-ground-3: #101318;
+
+  --color-bone: #f4f5f7;
+  --color-silver: #b9c0c9;
+  --color-slate: #7d8691;
+  --color-ash: #4d545d;
+
+  --color-ice: #8fe6f4;
+  --color-ice-dim: #3f8b98;
+
+  --color-hair: rgba(255, 255, 255, 0.09);
+  --color-hair-strong: rgba(255, 255, 255, 0.16);
+
+  --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-hair);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-bone);
+    font-family: var(--font-display);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(143, 230, 244, 0.22);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-ice);
+    outline-offset: 3px;
+  }
+
+  /* Scrollbar: thin, dark, only on pointer devices */
+  @media (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 9px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #08090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23272d;
+      border-radius: 99px;
+      border: 2px solid #08090b;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #333941;
+    }
+  }
+}
+
+/* =============================================================================
+   Typography primitives
+   ========================================================================== */
+
+@layer components {
+  /* Display headline: tight, optical, sentence-set in caps for the hero.
+     Leading is set just above the font's own descender + ascender reach
+     (0.97em for Inter Tight), so a "y" tail on one line clears the dot of an
+     "i" on the next instead of fusing with it. */
+  .display {
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+
+  .lede {
+    font-size: clamp(1rem, 0.94rem + 0.28vw, 1.125rem);
+    line-height: 1.65;
+    letter-spacing: -0.005em;
+    color: var(--color-silver);
+    text-wrap: pretty;
+  }
+
+  .rule {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-hair-strong) 18%,
+      var(--color-hair-strong) 82%,
+      transparent
+    );
+  }
+
+  /* Unverified value treatment. Deliberately reads as a slot awaiting data. */
+  .spec-pending {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--color-ash);
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+    padding-bottom: 1px;
+    cursor: help;
+  }
+}
+
+/* =============================================================================
+   Atmosphere — CSS-only backdrop behind the transparent WebGL canvas.
+   Cheaper and more controllable than volumetric scene geometry.
+   ========================================================================== */
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 78% 52% at 50% 42%,
+      rgba(28, 39, 50, 0.55) 0%,
+      rgba(12, 15, 19, 0.3) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 120% 60% at 50% 108%,
+      rgba(19, 27, 34, 0.5) 0%,
+      transparent 60%
+    ),
+    linear-gradient(180deg, #060708 0%, #080b0e 48%, #060708 100%);
+}
+
+/* Fine film grain: keeps large dark fields from banding. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Vignette to focus the eye centrally, like a lens falloff. */
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 92% 88% at 50% 50%,
+    transparent 42%,
+    rgba(0, 0, 0, 0.42) 100%
+  );
+}
+
+/* =============================================================================
+   Motion utilities
+   ========================================================================== */
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* Hairline that draws in on reveal */
+  .draw-line {
+    transform-origin: left center;
+  }
+
+  /* Mask for the line-rise reveal. The bottom padding is the room a descender
+     ("g", "y", "p") needs to sit inside the clip box; at display sizes it has
+     to clear the font's full descender depth (0.24em) or the tail is shaved
+     off by the overflow. The negative margin keeps the visual line rhythm
+     unchanged. */
+  .mask-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.26em;
+    margin-bottom: -0.26em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
